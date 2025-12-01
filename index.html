@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tribal Handicrafts - Innovation Slider</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
+    
+    <style>
+        /* Global Styles and Typography */
+        :root {
+            --color-dark-amethyst: #1c004c; 
+            --color-dark-teal: #003333;   
+            --color-bronze: #b8860b;      
+            --color-shimmer-gold: #ffc400;
+            --color-text: #e0e0e0;      
+            --color-bg-light: #2c0a68;    
+
+            /* New palette for background cycling */
+            --bg-cycle-color-1: #1a003f; 
+            --bg-cycle-color-2: #002222; 
+            --bg-cycle-color-3: #280058; 
+            --bg-cycle-color-4: #0a0a20; 
+            --bg-cycle-color-5: #3a0090; 
+            --bg-cycle-color-6: #004d4d; 
+        }
+
+        /* KEYFRAMES (Retained) */
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: 0 0 0 rgba(255, 196, 0, 0); }
+            20% { transform: translate(-2px, 2px); text-shadow: 2px -2px 0 var(--color-bronze); }
+            40% { transform: translate(-2px, -2px); text-shadow: -2px 2px 0 var(--color-shimmer-gold); }
+            60% { transform: translate(2px, 2px); text-shadow: 2px -2px 0 var(--color-bronze); }
+            80% { transform: translate(2px, -2px); text-shadow: -2px 2px 0 var(--color-shimmer-gold); }
+            100% { transform: translate(0); text-shadow: 0 0 0 rgba(255, 196, 0, 0); }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-dark-amethyst);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow: hidden;
+            height: 100vh;
+            perspective: 1000px;
+            
+            /* Reduced transition for smoother GSAP color cycle */
+            transition: background-color 0.6s ease-in-out; 
+        }
+
+        .page-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-section {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden; 
+        }
+
+        /* ADDED: Specific alignment for Hero Section to push content up */
+        #hero-section {
+             align-items: flex-start; 
+             justify-content: center;
+        }
+
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* ADDED: Specific vertical positioning for Hero Content */
+        #hero-section .content-wrapper {
+            align-self: flex-start; 
+            padding-top: 10vh; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-height: 50vh; 
+        }
+
+
+        /* --- 3D Text Shadow (Retained) --- */
+        .main-title, .section-title {
+            position: relative;
+            text-shadow: 
+                -1px -1px 0px rgba(255,255,255,0.1),
+                1px 1px 0px rgba(0,0,0,0.5),
+                2px 2px 0px rgba(0,0,0,0.4),
+                3px 3px 0px rgba(0,0,0,0.3);
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            font-weight: 900;
+        }
+        .main-title span {
+             display: inline-block;
+             opacity: 0;
+             transform: translateY(50px) rotateX(-90deg);
+        }
+
+        /* --- Hero Section Background Image Overlay (Retained) --- */
+        .hero-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5; 
+            opacity: 0.15; 
+            background-size: cover;
+            background-position: center;
+            /* Placeholder URL - Replace with a relevant image */
+            background-image: url('c:\Users\koppi\OneDrive\Desktop\tribal\New folder\images\...jpg'); 
+            filter: grayscale(100%) blur(3px); 
+            transform: scale(1.1); 
+        }
+
+        /* --- Hero Main Image Styles (ADJUSTED HEIGHT) --- */
+        .hero-main-image-container {
+            position: absolute;
+            bottom: 0; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70vw; 
+            max-width: 800px; 
+            height: 45vh; /* ADJUSTED: Made slightly smaller to increase text space */
+            overflow: hidden;
+            z-index: 8; 
+            pointer-events: none; 
+            opacity: 0; 
+            will-change: transform, opacity;
+        }
+
+        .hero-main-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            object-position: center bottom; 
+            filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.7)); 
+            border-top-left-radius: 15px; 
+            border-top-right-radius: 15px;
+        }
+        
+        /* --- Floating Geometric Shapes (Retained) --- */
+        .float-geometric {
+            position: absolute;
+            background: rgba(255, 196, 0, 0.1); 
+            border-radius: 50%;
+            opacity: 0.2;
+            filter: blur(5px);
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform;
+        }
+        .float-geometric.square { border-radius: 10%; }
+        .float-geometric.triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+
+        /* --- "Handicraft Work" text style (Retained) --- */
+        .handicraft-text {
+            display: block; 
+            font-size: 1.5em; 
+            font-weight: 800;
+            color: var(--color-shimmer-gold);
+            letter-spacing: 0.1em;
+            position: relative;
+            text-shadow: 0 0 10px rgba(255, 196, 0, 0.8), 0 0 20px rgba(255, 196, 0, 0.5);
+            margin-top: 10px; 
+            margin-bottom: 20px;
+            opacity: 0;
+        }
+        .handicraft-text span {
+             display: inline-block;
+        }
+        /* Adjust for smaller screens */
+        @media (max-width: 768px) {
+            .hero-main-image-container {
+                width: 90vw;
+                height: 40vh;
+            }
+            .main-title { font-size: 3rem !important; }
+            .handicraft-text { font-size: 1.8em !important; }
+            .hero-subtitle { font-size: 1rem !important; }
+            .content-wrapper { padding: 20px 10px; }
+            #hero-section .content-wrapper { padding-top: 5vh; max-height: 55vh; }
+        }
+
+
+        /* --- 3D INTERACTIVE CARD STYLES (Retained) --- */
+        .card {
+            background-color: var(--color-bg-light); backdrop-filter: blur(5px); padding: 30px;
+            border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+            position: relative; overflow: hidden; opacity: 0; transform: translateY(50px);
+            transform-style: preserve-3d; 
+            will-change: transform;
+            transition: transform 0.1s linear; 
+        }
+        .card:hover { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9); }
+        .icon-accent { 
+            font-size: 2.8rem; color: var(--color-shimmer-gold); text-shadow: 0 0 15px rgba(255, 196, 0, 0.9);
+            margin-bottom: 15px; display: block; will-change: transform;
+        }
+
+        /* --- Heritage Grid Layout for 6 cards (Retained) --- */
+        .heritage-grid, .capacity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+
+        /* --- Image Placeholder Styles & URLs (Retained) --- */
+        .card-image-placeholder {
+            width: 100%;
+            height: 150px; 
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            will-change: transform, opacity;
+        }
+        
+        /* Image 1: Ancient Pottery */
+        .card-image-placeholder.card-image-1 { background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKqF3S4SCWxHSTYBAj2BviIQSXEZZi0xEbAg&s'); }
+
+        /* Image 2: Traditional Textile Arts */
+        .card-image-placeholder.card-image-2 { background-image: url('https://static.fibre2fashion.com//articleresources/images/79/7870/The-history-of-textile-art-across-cultures-in-India_small_Small.jpg'); }
+
+        /* Image 3: Masterful Woodcraft */
+        .card-image-placeholder.card-image-3 { background-image: url('https://www.gitagged.com/wp-content/uploads/2021/06/ETK3-MARRIAGE-SET-3-1.jpg'); }
+
+        /* Image 4: Precious Metalwork */
+        .card-image-placeholder.card-image-4 { background-image: url('https://c9admin.cottage9.com/uploads/2434/Metal-Art-In-Modern-India-q4gpzor30wwm6kntlyhwranxcrugl8f1eqbhdtd4aw.jpg'); }
+
+        /* Image 5: Basket Weaving */
+        .card-image-placeholder.card-image-5 { background-image: url('data:image/jpeg;base64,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'); }
+
+        /* Image 6: Ceremonial Masks */
+        .card-image-placeholder.card-image-6 { background-image: url('https://www.shutterstock.com/image-vector/african-mask-colorful-ethnic-tribal-600nw-2452598975.jpg'); }
+
+        /* --- Challenge Section Styles (Retained) --- */
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+            align-items: flex-start;
+        }
+        .challenge-box {
+            background-color: var(--color-bg-light); padding: 20px; border-radius: 10px;
+            opacity: 0; transform: translateY(30px);
+            border-left: 5px solid var(--color-bronze);
+        }
+
+
+        /* --- Data Point Styles (Retained) --- */
+        .data-point {
+            background-size: cover; background-position: center; position: relative; overflow: hidden;
+            background: radial-gradient(circle, #3a0090 0%, var(--color-dark-amethyst) 100%);
+            padding: 30px 20px; border-radius: 100%; width: 220px; height: 220px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 3px solid var(--color-shimmer-gold);
+            box-shadow: 0 0 0 8px rgba(255, 196, 0, 0.1), 0 0 20px rgba(255, 196, 0, 0.5); 
+            opacity: 0; transform: scale(0.5);
+            margin: 0 auto;
+        }
+        .crisis-meter { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: none !important; }
+        .meter-ring {
+            position: absolute; width: 200px; height: 200px; border-radius: 50%;
+            /* Initial state for meter */
+            background: conic-gradient(var(--color-bronze) 0deg, var(--color-dark-amethyst) 0deg);
+            transition: all 1s;
+        }
+        .meter-inner-circle {
+            position: absolute; width: 160px; height: 160px; background-color: var(--color-dark-amethyst);
+            border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 3; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+        .meter-ring + .meter-inner-circle + .stat-number { z-index: 4; }
+        
+        /* --- Glitch Effect for 250% Impact (Retained) --- */
+        .impact-glitch {
+            display: inline-block;
+            position: relative;
+            font-size: 2rem; 
+            font-weight: 700; 
+            color: var(--color-shimmer-gold);
+            /* Removed CSS animation to let GSAP handle it fully */
+            line-height: 1;
+        }
+        
+        /* Navigation Buttons (Retained) */
+        .navigation-controls {
+            position: fixed; bottom: 30px; right: 30px; z-index: 100; display: flex; gap: 15px;
+        }
+        .nav-button {
+            padding: 12px 25px; background-color: var(--color-shimmer-gold); color: var(--color-dark-amethyst);
+            font-weight: 700; border: none; border-radius: 5px; cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 15px rgba(255, 196, 0, 0.5);
+        }
+        .back-to-top-button {
+            background-color: transparent; border: 2px solid var(--color-shimmer-gold);
+            color: var(--color-shimmer-gold); padding: 12px 20px; border-radius: 50px;
+            font-weight: 600; cursor: pointer; transition: background-color 0.3s;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            gsap.registerPlugin(ScrollToPlugin);
+
+            const PAGES = [
+                'hero-section',
+                'heritage-section',
+                'challenges-section',
+                'capacity-section'
+            ];
+            let currentPageIndex = 0;
+
+            const pageContainer = document.querySelector('.page-container');
+            const navNext = document.getElementById('nav-next');
+            const navBack = document.getElementById('nav-back');
+            const heroCta = document.getElementById('hero-cta');
+            const backToTopCta = document.getElementById('back-to-top-cta');
+
+            // --- 1. RAPID BACKGROUND COLOR CYCLING (FIXED) ---
+            const colors = [
+                'var(--bg-cycle-color-1)', 'var(--bg-cycle-color-2)', 'var(--bg-cycle-color-3)',
+                'var(--bg-cycle-color-4)', 'var(--bg-cycle-color-5)', 'var(--bg-cycle-color-6)'
+            ];
+
+            function startColorCycle() {
+                const tl = gsap.timeline({ repeat: -1 });
+                colors.forEach((color) => {
+                    tl.to(document.body, { 
+                        backgroundColor: color, // GSAP handles color strings smoothly
+                        duration: 1.5, // Slightly longer duration for less aggressive cycling
+                        ease: "linear" 
+                    });
+                });
+            }
+            startColorCycle();
+
+            // --- 2. 3D TILT EFFECT LOGIC (Retained) ---
+            const handleCardTilt = (e) => { 
+                const targetCard = e.currentTarget;
+                const rect = targetCard.getBoundingClientRect();
+                
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const sensitivity = 15;
+                
+                const rotateX = (e.clientY - centerY) / rect.height * -sensitivity;
+                const rotateY = (e.clientX - centerX) / rect.width * sensitivity;
+
+                gsap.to(targetCard, { rotationX: rotateX, rotationY: rotateY, ease: "power1.out", duration: 0.8 });
+            };
+            const resetCardTilt = (e) => { 
+                gsap.to(e.currentTarget, { rotationX: 0, rotationY: 0, ease: "power2.out", duration: 0.5 });
+            };
+            function attachCardTiltEvents(selector) { 
+                document.querySelectorAll(selector).forEach(card => {
+                    card.addEventListener('mousemove', handleCardTilt);
+                    card.addEventListener('mouseleave', resetCardTilt);
+                });
+            }
+            
+            // --- 3. PAGE TRANSITION LOGIC & ANIMATIONS ---
+
+            function updateNavigation() { 
+                navBack.disabled = currentPageIndex === 0;
+                navNext.disabled = currentPageIndex === PAGES.length - 1;
+                navNext.textContent = currentPageIndex === PAGES.length - 1 ? 'Finish' : 'Next Page';
+                
+                if (backToTopCta) {
+                    // Show Back to Top only on the final page
+                    backToTopCta.style.display = currentPageIndex === PAGES.length - 1 ? 'inline-block' : 'none';
+                }
+            }
+            
+            // FIXED: Crisis Meter animation logic
+            function animateCrisisMeter(elementId, targetPercentage) { 
+                const meterRing = document.getElementById(elementId);
+                const angle = (targetPercentage / 100) * 360;
+                
+                // Use a dummy object to animate the percentage value
+                const meter = { percent: 0 };
+                
+                gsap.to(meter, {
+                    percent: targetPercentage,
+                    duration: 2.5, 
+                    ease: "power2.out",
+                    onUpdate: () => {
+                        const currentAngle = (meter.percent / 100) * 360;
+                        meterRing.style.background = `conic-gradient(var(--color-bronze) ${currentAngle}deg, var(--color-dark-amethyst) ${currentAngle}deg)`;
+                    }
+                });
+            }
+
+            // FIXED: Template literal syntax errors
+            function imageExplodeReassemble(imgElement) {
+                const particles = [];
+                const numParticles = 20; 
+                const parent = imgElement.parentNode;
+
+                for (let i = 0; i < numParticles; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle-effect'; 
+                    particle.style.position = 'absolute';
+                    // CORRECTED: Template literal backticks
+                    particle.style.width = `${Math.random() * 8 + 4}px`;
+                    particle.style.height = `${Math.random() * 8 + 4}px`;
+                    particle.style.backgroundColor = 'var(--color-shimmer-gold)'; 
+                    particle.style.borderRadius = '50%';
+                    particle.style.zIndex = '100';
+                    gsap.set(particle, { opacity: 0, x: parent.offsetWidth / 2, y: parent.offsetHeight / 2 }); 
+                    parent.appendChild(particle);
+                    particles.push(particle);
+                }
+
+                const tl = gsap.timeline({
+                    onStart: () => gsap.set(imgElement, { opacity: 0 }),
+                    onComplete: () => {
+                        particles.forEach(p => p.remove()); 
+                        gsap.set(imgElement, { opacity: 1 });
+                    }
+                });
+
+                tl.to(particles, {
+                    opacity: 1,
+                    x: () => Math.random() * 300 - 150, 
+                    y: () => Math.random() * 300 - 150,
+                    scale: 0,
+                    stagger: 0.05,
+                    duration: 1,
+                    ease: "power2.out"
+                })
+                .to(particles, { 
+                    opacity: 0,
+                    duration: 0.5,
+                    ease: "power1.in",
+                    stagger: 0.03
+                }, "+=0.5");
+            }
+
+
+            function triggerPageAnimations(pageId) {
+                // Kill continuous animations
+                gsap.killTweensOf('.capacity-grid .icon-accent');
+                gsap.killTweensOf('.card-image-placeholder');
+                gsap.killTweensOf('.data-point'); 
+                gsap.killTweensOf('.main-title'); 
+                gsap.killTweensOf('.handicraft-text'); 
+                gsap.killTweensOf('.float-geometric'); 
+                gsap.killTweensOf('.impact-glitch');
+                gsap.killTweensOf('.hero-main-image-container'); 
+                
+                // Reset glitch effect
+                gsap.set('.impact-glitch', { animation: 'none', 'text-shadow': 'none', transform: 'none' });
+
+                if (pageId === 'hero-section') {
+                    // Hero Background Image subtle animation
+                    gsap.to('.hero-image-overlay', { 
+                        scale: 1.05,
+                        opacity: 0.2,
+                        filter: 'grayscale(0%) blur(2px)', 
+                        duration: 15, 
+                        repeat: -1, 
+                        yoyo: true, 
+                        ease: 'sine.inOut' 
+                    });
+
+                    // Hero Main Image animation
+                    gsap.fromTo('.hero-main-image-container', 
+                        { opacity: 0, y: 100 }, 
+                        { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.8 }
+                    );
+
+                    // Reset and animate geometric shapes
+                    const geometricShapes = document.querySelectorAll('.float-geometric');
+                    gsap.set(geometricShapes, { opacity: 0, scale: 0, rotationZ: () => Math.random() * 360 }); 
+                    gsap.to(geometricShapes, {
+                        opacity: 0.2, scale: 1, rotationZ: '+=360',
+                        x: () => Math.random() * (window.innerWidth / 3) - (window.innerWidth / 6),
+                        y: () => Math.random() * (window.innerHeight / 3) - (window.innerHeight / 6),
+                        duration: () => Math.random() * 10 + 5,
+                        ease: "sine.inOut",
+                        repeat: -1, yoyo: true, stagger: 0.2, delay: 0.5
+                    });
+
+                    gsap.timeline({ delay: 0.3 })
+                        .to('.main-title > span', { opacity: 1, transform: 'translateY(0) rotate(0)', stagger: 0.04, duration: 0.9, ease: 'back.out(1.7)' })
+                        .to('.main-title', { y: -10, repeat: -1, yoyo: true, duration: 3, ease: 'sine.inOut' }, "<")
+                        .to('.hero-subtitle, .cta-button', { opacity: 1, transform: 'translateY(0)', stagger: 0.2, duration: 0.7, ease: 'power2.out' }, '-=0.5')
+                        .fromTo('.handicraft-text span', 
+                            { opacity: 0, y: 20, rotationX: -90 }, 
+                            { opacity: 1, y: 0, rotationX: 0, stagger: 0.05, duration: 0.6, ease: 'back.out(1.7)' }
+                        , "-=0.2")
+                        .to('.handicraft-text', { 
+                            scale: 1.03, repeat: -1, yoyo: true, duration: 2, ease: 'sine.inOut'
+                        }, "<");
+
+                } else if (pageId === 'heritage-section') {
+                    attachCardTiltEvents('#heritage-section .card');
+                    gsap.to('.heritage-grid .card', { opacity: 1, transform: 'translateY(0)', stagger: 0.15, duration: 0.8, ease: 'power3.out', delay: 0.5,
+                        onComplete: () => {
+                            // Trigger image explosion for all 6 images
+                            document.querySelectorAll('.card-image-placeholder').forEach((img, index) => {
+                                gsap.delayedCall(index * 0.3, imageExplodeReassemble, [img]);
+                            });
+                        }
+                    });
+                    
+                    gsap.fromTo('.card-image-placeholder', 
+                        { scale: 0.5, rotationZ: 360, opacity: 0 },
+                        {
+                            scale: 1, rotationZ: 0, opacity: 1, duration: 1.5, ease: 'power3.out', stagger: 0.2, delay: 0.7,
+                            onComplete: () => {
+                                gsap.to('.card-image-placeholder', {
+                                    scale: 1.05, repeat: -1, yoyo: true, duration: 8, ease: 'sine.inOut', stagger: 0.5,
+                                    delay: 2 
+                                });
+                            }
+                        }
+                    );
+
+                } else if (pageId === 'challenges-section') {
+                    gsap.timeline({ delay: 0.5 })
+                        .to('.challenge-box', { opacity: 1, transform: 'translateY(0)', stagger: 0.15, duration: 0.6 })
+                        .to('.data-point', { opacity: 1, scale: 1, stagger: 0.2, duration: 0.8, ease: 'back.out(1.7)' }, '-=0.3')
+                        .to('.challenge-box i', { 
+                            scale: 1.1, repeat: -1, yoyo: true, duration: 1.2, ease: 'sine.inOut', stagger: 0.3
+                        }, "<");
+
+                    // FIX: Call the corrected animation function
+                    animateCrisisMeter('income-meter-ring', 73); 
+
+                    document.querySelectorAll('#challenges-section .data-point').forEach((point, index) => {
+                        // Animate only the percentage stats, not the meter
+                        if (index !== 0) { 
+                            const numSpan = point.querySelector('.stat-number span');
+                            const target = parseInt(numSpan.getAttribute('data-target'));
+                            // Corrected to use .innerText for counting animation
+                            gsap.to(numSpan, { innerText: target, duration: 2.5, ease: 'power2.inOut', snap: { innerText: 1 }, delay: 1.0 });
+                        }
+                    });
+                    
+                    gsap.to('#challenges-section .data-point', {
+                         x: (i) => i % 2 === 0 ? 10 : -10, y: (i) => i % 2 === 0 ? -15 : 15,
+                         repeat: -1, yoyo: true, duration: 5, ease: 'sine.inOut', stagger: 0.5, delay: 1.5
+                    });
+
+                } else if (pageId === 'capacity-section') {
+                     attachCardTiltEvents('#capacity-section .card');
+                     gsap.to('.capacity-grid .card', {
+                         opacity: 1, transform: 'translateY(0)', stagger: 0.15, duration: 0.8, ease: 'power3.out', delay: 0.5,
+                         onComplete: () => {
+                             gsap.to('.capacity-grid .icon-accent', {
+                                 scale: 1.05, y: -3, repeat: -1, yoyo: true, stagger: 0.2, duration: 1.5, ease: 'sine.inOut',
+                             });
+                         }
+                     });
+                     
+                     // Glitch animation using GSAP keyframes (since CSS animation property was removed for control)
+                     gsap.to('.impact-glitch', {
+                         keyframes: [
+                             { 'text-shadow': '2px -2px 0 var(--color-bronze)', x: -2, y: 2, duration: 0.1, ease: 'none' },
+                             { 'text-shadow': '-2px 2px 0 var(--color-shimmer-gold)', x: -2, y: -2, duration: 0.1, ease: 'none' },
+                             { 'text-shadow': '2px 2px 0 var(--color-bronze)', x: 2, y: 2, duration: 0.1, ease: 'none' },
+                             { 'text-shadow': '-2px -2px 0 var(--color-shimmer-gold)', x: 2, y: -2, duration: 0.1, ease: 'none' },
+                             { 'text-shadow': '0 0 0 rgba(255, 196, 0, 0)', x: 0, y: 0, duration: 0.1, ease: 'none' },
+                         ],
+                         repeat: -1,
+                         repeatDelay: 2,
+                         ease: 'none',
+                         delay: 1.0 
+                     });
+                }
+            }
+
+
+            function goToPage(index, direction) { 
+                if (index < 0 || index >= PAGES.length || gsap.isTweening(pageContainer)) return;
+                
+                const nextPage = document.getElementById(PAGES[index]);
+                const currentPage = document.getElementById(PAGES[currentPageIndex]);
+
+                navNext.disabled = true;
+                navBack.disabled = true;
+
+                const tlTransition = gsap.timeline({
+                    onComplete: () => {
+                        currentPageIndex = index;
+                        updateNavigation();
+                        triggerPageAnimations(PAGES[currentPageIndex]);
+                    }
+                });
+
+                if (currentPage) {
+                    tlTransition.to(currentPage, {
+                        y: direction === 'next' ? '-100%' : '100%', 
+                        opacity: 0,
+                        duration: 1.0,
+                        ease: 'power2.inOut',
+                        onStart: () => { gsap.set(currentPage, { zIndex: 20 }); }
+                    });
+                }
+
+                tlTransition.fromTo(nextPage, {
+                    y: direction === 'next' ? '100%' : '-100%',
+                    opacity: 0,
+                    visibility: 'visible',
+                    zIndex: 10
+                }, {
+                    y: 0,
+                    opacity: 1,
+                    duration: 1.0,
+                    ease: 'power2.inOut'
+                }, 0.3 ); 
+
+                gsap.set(currentPage, { y: 0, zIndex: 0, delay: 1.5 });
+            }
+
+            // Initial setup
+            // FIX: Template literal for initial setup
+            gsap.set(`#${PAGES[0]}`, { opacity: 1, visibility: 'visible', zIndex: 10 });
+            triggerPageAnimations(PAGES[0]);
+            updateNavigation();
+            
+            // --- Event Listeners (Retained) ---
+            navNext.addEventListener('click', () => { goToPage(currentPageIndex + 1, 'next'); });
+            navBack.addEventListener('click', () => { goToPage(currentPageIndex - 1, 'back'); });
+            heroCta.addEventListener('click', (e) => { e.preventDefault(); goToPage(1, 'next'); });
+            if (backToTopCta) { backToTopCta.addEventListener('click', () => { goToPage(0, 'back'); }); }
+
+            // --- MOUSE PARALLAX (Retained) ---
+            const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            if (!isTouchDevice()) { 
+                const floatingElements = document.querySelectorAll('[data-lag]');
+                const handleMouseMove = (e) => {
+                    const x = (e.clientX - window.innerWidth / 2);
+                    const y = (e.clientY - window.innerHeight / 2);
+                    floatingElements.forEach(el => {
+                        const lag = el.getAttribute('data-lag');
+                        gsap.to(el, { x: x * lag, y: y * lag, duration: 0.8, ease: 'power3.out' });
+                    });
+                };
+                window.addEventListener('mousemove', handleMouseMove);
+            }
+        });
+    </script>
+
+</head>
+<body>
+    
+    <div class="page-container">
+        
+        <section id="hero-section" class="page-section hero-section">
+            <div class="animated-bg"></div>
+            
+            <div class="hero-image-overlay"></div>
+            
+            <div class="float-geometric square" data-lag="0.15" style="width: 80px; height: 80px; top: 10%; left: 15%; background: var(--color-shimmer-gold);"></div>
+            <div class="float-geometric triangle" data-lag="0.25" style="width: 60px; height: 60px; bottom: 20%; right: 10%; background: var(--color-bronze);"></div>
+            <div class="float-geometric" data-lag="0.05" style="width: 100px; height: 100px; top: 50%; left: 5%; transform: translateY(-50%); background: var(--color-dark-teal);"></div>
+            <div class="float-geometric" data-lag="0.2" style="width: 70px; height: 70px; top: 80%; right: 30%; background: var(--color-bg-light);"></div>
+            
+            <div class="content-wrapper" style="text-align: center;">
+                
+                <h1 class="main-title metallic-text" style="font-size: 5rem; line-height: 1.1;">
+                    <span>T</span><span>R</span><span>I</span><span>B</span><span>A</span><span>L</span>
+                    <br>
+                    <span>H</span><span>A</span><span>N</span><span>D</span><span>I</span><span>C</span><span>R</span><span>A</span><span>F</span><span>T</span><span>S</span>
+                </h1>
+                
+                <p class="handicraft-text" style="font-size: 2.5em; letter-spacing: 0.2em; margin-top: 10px; margin-bottom: 20px;">
+                    <span>A</span><span>R</span><span>T</span><span>I</span><span>S</span><span>A</span><span>N</span>
+                    <span>S</span><span>H</span><span>I</span><span>P</span>
+                </p>
+
+                <p class="hero-subtitle" style="max-width: 600px; margin: 0 auto 40px; font-size: 1.25rem; opacity: 0; transform: translateY(20px);">
+                    We are redefining *heritage commerce. Discover how indigenous craft and ethical enterprise drive **250% economic impact*.
+                </p>
+                <button id="hero-cta" class="cta-button" style="opacity: 0; transform: translateY(20px);">See The Transformation <i class="fas fa-bolt"></i></button>
+            </div>
+
+             <div class="hero-main-image-container">
+                 <img src="https://picsum.photos/800/600?random=10" alt="Impactful image representing tribal artisan work">
+            </div>
+
+        </section>
+
+        <section id="heritage-section" class="page-section heritage-section">
+            <div class="content-wrapper">
+                <h2 class="section-title" style="text-align: center;">The Rich Heritage of Tribal Artisanship</h2>
+                <div class="heritage-grid">
+                    <div class="card">
+                        <div class="card-image-placeholder card-image-1"></div>
+                        <i class="fas fa-map icon-accent"></i>
+                        <h3>Ancient Pottery Traditions</h3>
+                        <p>Celtic and prehistoric pottery techniques passed down through generations, utilizing local clay and natural pigments.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-image-placeholder card-image-2"></div>
+                        <i class="fas fa-feather icon-accent"></i>
+                        <h3>Traditional Textile Arts</h3>
+                        <p>Complex weaving and embroidery patterns that tell ancient stories, crafted from organic fibers like cotton and silk.</p>
+                    </div>
+                     <div class="card">
+                        <div class="card-image-placeholder card-image-3"></div>
+                        <i class="fas fa-tree icon-accent"></i>
+                        <h3>Masterful Woodcraft</h3>
+                        <p>Carvings and sculptures representing deities and tribal history, created with sustainable local hardwoods and hand tools.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-image-placeholder card-image-4"></div>
+                        <i class="fas fa-hammer icon-accent"></i>
+                        <h3>Precious Metalwork</h3>
+                        <p>Intricate jewelry and ceremonial objects forged from bronze, copper, and upcycled metals, reflecting spiritual beliefs.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-image-placeholder card-image-5"></div>
+                        <i class="fas fa-leaf icon-accent"></i>
+                        <h3>Basket Weaving</h3>
+                        <p>Functional and decorative items woven from natural reeds, grass, and bamboo, showcasing regional specialization.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-image-placeholder card-image-6"></div>
+                        <i class="fas fa-mask icon-accent"></i>
+                        <h3>Ceremonial Masks</h3>
+                        <p>Art used in rituals and performances, embodying ancestral spirits and providing a direct link to cultural roots.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="challenges-section" class="page-section challenges-section">
+             <div class="content-wrapper">
+                <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">The Crisis Point: Preserving Heritage</h2>
+                
+                <div class="challenges-grid">
+                    <div class="challenge-box">
+                        <i class="fas fa-chart-line icon-accent"></i>
+                        <h3>Income Disparity</h3>
+                        <p>Artisans often receive only **15-20%** of the final sale price, leading to poverty and the abandonment of traditions.</p>
+                        <i class="fas fa-exclamation-triangle" style="color: var(--color-bronze); margin-top: 15px;"></i>
+                    </div>
+                    
+                    <div class="data-point">
+                        <div class="crisis-meter">
+                            <div id="income-meter-ring" class="meter-ring"></div> 
+                            <div class="meter-inner-circle">
+                                <span class="stat-number" style="font-size: 3rem; font-weight: 900; color: var(--color-bronze);">73%</span>
+                                <small style="color: var(--color-text); margin-top: 5px;">Revenue Leakage</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="challenge-box">
+                        <i class="fas fa-users-slash icon-accent"></i>
+                        <h3>Loss of Skills</h3>
+                        <p>Without economic incentive, the younger generation is leaving the craft, resulting in a **60% decline** in active artisans over two decades.</p>
+                    </div>
+                    
+                    <div class="data-point">
+                        <div class="stat-number">
+                            <span data-target="60" style="font-size: 4rem; font-weight: 900; color: var(--color-shimmer-gold);">0</span><span style="font-size: 2rem;">%</span>
+                        </div>
+                        <small style="color: var(--color-text); margin-top: 5px;">Skill Decline Rate</small>
+                    </div>
+                    
+                    <div class="data-point">
+                        <div class="stat-number">
+                            <span data-target="85" style="font-size: 4rem; font-weight: 900; color: var(--color-shimmer-gold);">0</span><span style="font-size: 2rem;">%</span>
+                        </div>
+                        <small style="color: var(--color-text); margin-top: 5px;">Market Access Gap</small>
+                    </div>
+                    
+                    <div class="challenge-box">
+                        <i class="fas fa-store-slash icon-accent"></i>
+                        <h3>Market Exploitation</h3>
+                        <p>Lack of direct market access leaves communities vulnerable to middlemen and exploitative pricing, affecting **85%** of independent creators.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         <section id="capacity-section" class="page-section capacity-section">
+             <div class="content-wrapper">
+                <h2 class="section-title" style="text-align: center; margin-bottom: 50px;">Capacity Building: Our 3-Pillar Solution</h2>
+                
+                <div class="capacity-grid">
+                    <div class="card">
+                        <i class="fas fa-handshake icon-accent"></i>
+                        <h3>Direct Ethical Sourcing</h3>
+                        <p>Cutting out middlemen to ensure artisans receive **80%** of the final price, stabilizing income and reinvesting in their communities.</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-laptop-code icon-accent"></i>
+                        <h3>Digital Training & Commerce</h3>
+                        <p>Providing essential tools and training for online selling and inventory management, empowering independent enterprise.</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-graduation-cap icon-accent"></i>
+                        <h3>Innovation Workshops</h3>
+                        <p>Workshops focused on design adaptation, material science, and quality control to meet modern consumer demands without losing authenticity.</p>
+                    </div>
+                </div>
+                
+                <h2 class="section-title" style="text-align: center; margin-top: 80px; font-size: 3rem;">
+                    Projected <span class="impact-glitch">250%</span> Socio-Economic Impact
+                </h2>
+                <p style="text-align: center; max-width: 700px; margin: 20px auto; font-size: 1.1rem;">
+                    Through our concentrated capacity building program, we project a **250% increase** in artisan household income and a 90% retention rate for traditional skills in the next five years.
+                </p>
+             </div>
+        </section>
+
+    </div>
+
+    <div class="navigation-controls">
+        <button id="back-to-top-cta" class="back-to-top-button" style="display: none;">
+            <i class="fas fa-chevron-up"></i> Top
+        </button>
+        <button id="nav-back" class="nav-button">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button id="nav-next" class="nav-button">
+            Next Page <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+
+</body>
